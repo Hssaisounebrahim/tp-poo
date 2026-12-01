@@ -1,1 +1,57 @@
+#ifndef ETUDIANT_HPP
+#define ETUDIANT_HPP
 
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+#include <stdexcept>
+
+class Etudiant {
+public:
+    static constexpr double SEUIL_VALIDATION = 10.0;
+
+private:
+    std::string cne;
+    std::string nom;
+    std::string prenom;
+    std::vector<double> notes;
+
+public:
+    Etudiant(const std::string& cne, const std::string& nom, const std::string& prenom)
+        : cne(cne), nom(nom), prenom(prenom) {}
+
+    void ajouterNote(double note) {
+        if (note < 0.0 || note > 20.0) {
+            std::ostringstream oss;
+            oss << "note invalide : " << note;
+            throw std::invalid_argument(oss.str());
+        }
+        notes.push_back(note);
+    }
+
+    int nombreNotes() const { return static_cast<int>(notes.size()); }
+
+    double moyenne() const {
+        double somme = 0.0;
+        for (double n : notes) somme += n;
+        return somme / notes.size();
+    }
+
+    bool estAdmis() const { return moyenne() >= SEUIL_VALIDATION; }
+
+    std::string affichage() const {
+        return "Etudiant " + cne + " : " + prenom + " " + nom;
+    }
+
+    // Exercice 6 : egalite metier fondee sur le CNE
+    bool operator==(const Etudiant& autre) const { return cne == autre.cne; }
+    bool operator!=(const Etudiant& autre) const { return !(*this == autre); }
+};
+
+// Pour pouvoir ecrire : std::cout << etudiant
+inline std::ostream& operator<<(std::ostream& os, const Etudiant& e) {
+    return os << e.affichage();
+}
+
+#endif
